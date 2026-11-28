@@ -63,11 +63,14 @@ public class PdfGeneratorController {
         List<employeeLeaveDto> empMprData = theEmployeeService.getAllEmployeesLeaveDetails();
         System.out.println(empMprData);
         model.addAttribute("empMprData", empMprData);
+        model.addAttribute("defaultMprDate", LocalDate.now().plusDays(1).toString());
         return "generate_pdf";
     }
 
     @GetMapping("/genz")
-    public void pdfGen(@RequestParam("empId") int empId, HttpServletResponse response) throws IOException {
+    public void pdfGen(@RequestParam("empId") int empId,
+                       @RequestParam(value = "mprDate", required = false) String mprDate,
+                       HttpServletResponse response) throws IOException {
         employee theEmployeeData = theEmployeeService.findById(empId);
         // leaves theLeaveData = theLeaveService.findById(empId);
         workorder theWoData = theWorkOrderService.findByEmpId(theEmployeeData);
@@ -109,9 +112,24 @@ public class PdfGeneratorController {
 
         DecimalFormat df = new DecimalFormat("0.#");
 
-        // Current date formatted and tomorrow's date for the MPR
-        String today = LocalDate.now().format(formatter);
-        String tomorrow = LocalDate.now().plusDays(1).format(formatter);
+        // Determine MPR generation/print date (defaults to tomorrow's date)
+        LocalDate targetPrintDate;
+        if (mprDate != null && !mprDate.isBlank()) {
+            try {
+                if (mprDate.contains("-")) {
+                    targetPrintDate = LocalDate.parse(mprDate);
+                } else if (mprDate.contains("/")) {
+                    targetPrintDate = LocalDate.parse(mprDate, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+                } else {
+                    targetPrintDate = LocalDate.now().plusDays(1);
+                }
+            } catch (Exception e) {
+                targetPrintDate = LocalDate.now().plusDays(1);
+            }
+        } else {
+            targetPrintDate = LocalDate.now().plusDays(1);
+        }
+        String printDateFormatted = targetPrintDate.format(formatter);
 
         // 1. Prepare data for Thymeleaf
         Context context = new Context();
@@ -126,7 +144,7 @@ public class PdfGeneratorController {
         context.setVariable("empFromDate", firstDay.format(formatter));
         context.setVariable("empToDate", lastDay.format(formatter));
         context.setVariable("empAbsentCnt", df.format(empAbsentCnt));
-        context.setVariable("currentDate", tomorrow); // MPR generation date (next day)
+        context.setVariable("currentDate", printDateFormatted); // MPR generation date
 
         if ("ASG2".equals(asGrp)) {
             context.setVariable("proj_manager", "Anil V.S");
@@ -134,7 +152,7 @@ public class PdfGeneratorController {
                 context.setVariable("proj_manager", "J VIOLET CRYSOLYTE");
             }
         } else {
-            context.setVariable("proj_manager", "K. Rajan");
+            context.setVariable("proj_manager", "Nissy George");
         }
 
         // 2. Render HTML from template
