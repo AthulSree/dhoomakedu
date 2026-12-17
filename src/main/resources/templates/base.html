@@ -10,7 +10,7 @@
 
     <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet"  crossorigin="anonymous">
     <link th:href="@{/css/cosmic_style.css}" rel="stylesheet" >
-    <link th:href="@{/css/winter-vibe.css(v=5)}" rel="stylesheet">
+    <link th:href="@{/css/winter-vibe.css(v=6)}" rel="stylesheet">
     <link th:href="@{/css/select2min.css}" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
 
@@ -93,12 +93,10 @@
 <!-- <h4>Welcome to the world of Brahmosuki</h4><br> -->
 <div class="floating-logo">
   <div class="cosmic-bg"></div>
-  <svg class="floating-logo-santa-hat" viewBox="0 0 64 64" aria-hidden="true">
-    <path d="M12 40 C16 18, 36 10, 52 22 C44 26, 40 33, 42 42 Z" fill="#dc2626"/>
-    <path d="M10 38 C22 34, 34 36, 44 42 C45 46, 42 48, 38 48 C28 45, 18 44, 10 46 C7 45, 7 40, 10 38 Z" fill="#f8fafc"/>
-    <circle cx="53" cy="23" r="6" fill="#f8fafc"/>
-  </svg>
-  <a th:href="@{/}"><img th:src="@{/img/dk_logo5.png}" alt="Logo"></a>
+  <a th:href="@{/}">
+    <img th:src="@{/img/dk_logo5.png}" alt="Logo" class="logo-default">
+    <img th:src="@{/img/winter/dk_logo_xmas.png}" alt="Logo" class="logo-xmas">
+  </a>
 
 </div>
 
